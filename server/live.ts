@@ -5,19 +5,20 @@ import type { RaceSetup, Station, Zone } from "../src/shared/types.ts";
 
 const FLEET_URL = "https://api.ibb.gov.tr/iett/FiloDurum/SeferGerceklesme.asmx";
 const TRAFFIC_URL = "https://api.ibb.gov.tr/tkmservices/api/TrafficData/v1/TrafficIndex_Sc1_Cont";
-const LINES = ["34", "34A", "34AS", "34BZ", "34C", "34G", "34Z"];
+const LINE = "34G"; // runs the whole route with over 100 buses, so one request is enough
 
-const POLL_MS = 60_000;
+const POLL_MS = 60_000; // İETT limits requests, so never ask more often than this
+const RATE_LIMIT_PAUSE_MS = 5 * 60_000;
 const SAMPLE_LIFETIME_MS = 10 * 60_000; // speeds are averaged over the last 10 minutes
 const LIVE_MAX_AGE_MS = 5 * 60_000; // older data is labelled "recorded"
 const MIN_SAMPLES = 3;
 const CACHE_FILE = ".cache/last-race.json";
+const STATE_FILE = ".cache/live-state.json"; // survives restarts, so a restart costs no extra request
 
 interface RawBus {
   kapino: string; // door number
   enlem: string; // latitude
   boylam: string; // longitude
-  hatkodu: string;
   guzergahkodu: string; // contains _G_ when heading to Söğütlüçeşme
   son_konum_zamani: string; // Istanbul time
 }
@@ -40,8 +41,11 @@ const ZONES: Omit<Zone, "busKmh">[] = [
   { name: "Kadıköy", startKm: 42.17, endKm: 48.52, side: "asia" },
 ];
 
-const lastFix = new Map<string, BusFix>();
-let samples: SpeedSample[] = [];
+interface LiveState { nextPoll: number; fixes: [string, BusFix][]; samples: SpeedSample[] }
+const saved = readJson<LiveState>(STATE_FILE);
+const lastFix = new Map<string, BusFix>(saved?.fixes);
+let samples: SpeedSample[] = saved?.samples ?? [];
+let nextPoll = saved?.nextPoll ?? 0;
 let latest: RaceSetup | null = null;
 
 /** Position along the route in km, or null when the bus is not on it. */
@@ -61,15 +65,19 @@ function kmAlongRoute(p: Point): number | null {
   return best.distance < 0.8 ? best.km : null;
 }
 
-async function fetchLine(line: string): Promise<RawBus[]> {
+class RateLimitError extends Error {}
+
+async function fetchBuses(): Promise<RawBus[]> {
   const res = await fetch(FLEET_URL, {
     method: "POST",
     headers: { "Content-Type": "text/xml; charset=utf-8", SOAPAction: '"http://tempuri.org/GetHatOtoKonum_json"' },
-    body: `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><GetHatOtoKonum_json xmlns="http://tempuri.org/"><HatKodu>${line}</HatKodu></GetHatOtoKonum_json></soap:Body></soap:Envelope>`,
+    body: `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><GetHatOtoKonum_json xmlns="http://tempuri.org/"><HatKodu>${LINE}</HatKodu></GetHatOtoKonum_json></soap:Body></soap:Envelope>`,
     signal: AbortSignal.timeout(15_000),
   });
-  if (!res.ok) throw new Error(`İETT ${line}: HTTP ${res.status}`);
-  const xml = (await res.text()).replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+  const reply = await res.text();
+  if (reply.includes("Rate limit exceeded")) throw new RateLimitError("İETT request limit reached");
+  if (!res.ok) throw new Error(`İETT: HTTP ${res.status}`);
+  const xml = reply.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
   const json = xml.match(/_jsonResult>(.*?)<\/GetHat/s);
   return json ? JSON.parse(json[1]) : [];
 }
@@ -98,12 +106,13 @@ function raceSecondsFor(minutes: number): number {
   return Math.round(Math.max(170, Math.min(190, 180 + (minutes - 80) * 0.5)));
 }
 
-async function poll(): Promise<void> {
-  const [traffic, ...lines] = await Promise.all([fetchTraffic(), ...LINES.map(fetchLine)]);
+export async function poll(): Promise<void> {
+  const traffic = await fetchTraffic();
+  const buses = await fetchBuses();
   const now = Date.now();
   let rival: { bus: string; km: number } | null = null;
 
-  for (const bus of lines.flat()) {
+  for (const bus of buses) {
     if (!bus.guzergahkodu?.includes("_G_")) continue; // only buses heading to Söğütlüçeşme
     const km = kmAlongRoute({ lat: Number(bus.enlem), lon: Number(bus.boylam) });
     const time = Date.parse(bus.son_konum_zamani.replace(" ", "T") + "+03:00");
@@ -118,7 +127,7 @@ async function poll(): Promise<void> {
       }
     }
     lastFix.set(bus.kapino, { km, time });
-    if (bus.hatkodu === "34G" && (!rival || km < rival.km)) rival = { bus: bus.kapino, km };
+    if (!rival || km < rival.km) rival = { bus: bus.kapino, km };
   }
 
   samples = samples.filter((s) => now - s.time < SAMPLE_LIFETIME_MS);
@@ -142,20 +151,19 @@ async function poll(): Promise<void> {
     zones,
     stations: stations.map(({ name, km }) => ({ name, km })),
   };
-  fs.mkdirSync(".cache", { recursive: true });
   fs.writeFileSync(CACHE_FILE, JSON.stringify(latest, null, 1));
   console.log(`Live data: ${samples.length} samples, trip ${latest.estimatedMinutes} min, rival ${latest.rivalBus}`);
 }
 
 /** Newest data first, then the last race saved on this machine, then the example in the project. */
 export function getRaceSetup(): RaceSetup {
-  const setup = latest ?? readSetup(CACHE_FILE) ?? readSetup("server/data/fallback.json");
+  const setup = latest ?? readJson<RaceSetup>(CACHE_FILE) ?? readJson<RaceSetup>("server/data/fallback.json");
   if (!setup) throw new Error("No race data available");
   const fresh = Date.now() - Date.parse(setup.fetchedAt) < LIVE_MAX_AGE_MS;
   return { ...setup, source: fresh ? "live" : "recorded" };
 }
 
-function readSetup(file: string): RaceSetup | null {
+function readJson<T>(file: string): T | null {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
@@ -163,8 +171,30 @@ function readSetup(file: string): RaceSetup | null {
   }
 }
 
+function saveState(): void {
+  fs.mkdirSync(".cache", { recursive: true });
+  const state: LiveState = { nextPoll, fixes: [...lastFix], samples };
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state));
+}
+
+export async function pollAndPlanNext(): Promise<number> {
+  nextPoll = Date.now() + POLL_MS;
+  saveState();
+  try {
+    await poll();
+  } catch (err) {
+    if (err instanceof RateLimitError) nextPoll = Date.now() + RATE_LIMIT_PAUSE_MS;
+    console.warn("Live data failed, using saved data:", (err as Error).message);
+  }
+  saveState();
+  return nextPoll;
+}
+
 export function startLiveData(): void {
-  const run = () => poll().catch((err) => console.warn("Live data failed, using saved data:", err.message));
-  run();
-  setInterval(run, POLL_MS);
+  const wait = Math.max(0, nextPoll - Date.now());
+  if (wait > 0) console.log(`Live data: next request in ${Math.round(wait / 1000)} s`);
+  setTimeout(async () => {
+    await pollAndPlanNext();
+    startLiveData();
+  }, wait);
 }

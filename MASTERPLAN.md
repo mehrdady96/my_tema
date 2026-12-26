@@ -139,7 +139,7 @@ The same list, with coordinates, is in the project as `server/data/route.json`.
 ### How we use it
 Every 60 seconds the server fetches bus positions and the traffic index, then:
 1. compares each bus with its position a minute earlier to get its speed;
-2. averages speed per zone across all Metrobüs lines, so **the game bus is slow where real buses are slow right now** (a short zone can briefly have fewer than three buses; use the whole-trip average there);
+2. averages speed per zone over the last 10 minutes, so **the game bus is slow where real buses are slow right now** (a short zone can briefly have fewer than three buses; use the whole-trip average there);
 3. estimates the full trip time, which sets the race length;
 4. picks the rival: the 34G bus heading to Söğütlüçeşme that is closest to the first station;
 5. uses the European index before the bridge and the Asian index after it.
@@ -176,7 +176,7 @@ const traffic = await (await fetch(
 console.log(buses.length, "buses,", "traffic", traffic.TI);
 ```
 
-Lines to fetch: `34`, `34A`, `34AS`, `34BZ`, `34C`, `34G`, `34Z`.
+**İETT limits requests.** We hit "Rate limit exceeded" while testing. The server now sends one bus request a minute (line `34G` only), remembers it across restarts, and waits five minutes if the limit is reached. The limit's exact size is unknown. Two laptops on the same Wi-Fi probably share it, so **only Person B runs `npm run dev`; Person A runs `npm run dev:recorded`**.
 
 **Not using Google Maps today:** it needs a billing account, and its car travel time isn't a Metrobüs travel time. İBB already gives us better data for this game.
 
@@ -264,7 +264,7 @@ Rules: the race never waits for it, prewritten lines appear if it's slow or fail
 
 `src/main.ts` and `src/shared/types.ts` are shared: say so before you edit them.
 
-**Working together:** one private GitHub repository, one branch each, and a merge at every checkpoint below. Merge small and often.
+**Working together:** one GitHub repository. Person A works on the `gameplay` branch and Person B on `city`. At every checkpoint below, merge both into `main`, then update both branches from it. The repository is public, so never commit keys or personal details.
 
 ---
 
@@ -321,7 +321,7 @@ Rules: the race never waits for it, prewritten lines appear if it's slow or fail
 ## 13. First message to give your own Claude
 
 **Person A**
-> Read MASTERPLAN.md, then `src/shared/types.ts` and `src/game/index.ts`. I am Person A and own `src/game/`. Replace the placeholder inside runRace() with the first checkpoint: three lanes, keyboard controls, jumping, and plain boxes using the VEHICLES sizes that I can land on and run along. A crash slows me down and never ends the race. Put the numbers from section 3 in `src/game/config.ts`. No art yet. Run it, test it, then tell me what to try.
+> Read MASTERPLAN.md, then `src/shared/types.ts` and `src/game/index.ts`. I am Person A and own `src/game/`. Replace the placeholder inside runRace() with the first checkpoint: three lanes, keyboard controls, jumping, and plain boxes using the VEHICLES sizes that I can land on and run along. A crash slows me down and never ends the race. Put the numbers from section 3 in `src/game/config.ts`. No art yet. Work on the `gameplay` branch and start the project with `npm run dev:recorded`. Run it, test it, then tell me what to try.
 
 **Person B**
 > Read MASTERPLAN.md, then `src/shared/types.ts` and `src/world/index.ts`. I am Person B and own `server/`, `src/world/` and `src/ui/`. The live data and screens are done. Build the vehicle models and the four city looks next, and keep createWorld() working for the game.
@@ -329,6 +329,7 @@ Rules: the race never waits for it, prewritten lines appear if it's slow or fail
 ### Running the project
 ```
 npm install
-npm run dev
+npm run dev:recorded     Person A (saved data, no live requests)
+npm run dev              Person B (live data)
 ```
 Then open http://localhost:5173. No API key is needed.

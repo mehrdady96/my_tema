@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch-path=server --env-file-if-exists=.env server/index.ts",
+    "dev:recorded": "node --watch-path=server server/index.ts --recorded",
     "build": "tsc && vite build",
     "typecheck": "tsc",
     "check-key": "node --env-file=.env check-key.js"

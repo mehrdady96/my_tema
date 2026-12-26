@@ -11,8 +11,8 @@ app.get("/api/race", (_req, res) => {
   res.json(getRaceSetup());
 });
 
-// RECORDED_ONLY=1 skips the live services, to test the saved data.
-if (!process.env.RECORDED_ONLY) startLiveData();
+// "npm run dev:recorded" uses saved data only, so it never counts against İETT's request limit.
+if (!process.argv.includes("--recorded")) startLiveData();
 
 const vite = await createVite({ server: { middlewareMode: true }, appType: "spa" });
 app.use(vite.middlewares);
