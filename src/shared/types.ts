@@ -7,7 +7,7 @@ export interface RaceSetup {
   rivalBus: string; // e.g. "M3152"
   rivalStation: string; // station the rival bus was last seen near
   estimatedMinutes: number; // real trip time, e.g. 82
-  raceSeconds: number; // 170 to 190, how long the Metrobüs needs if it keeps to its timetable
+  raceSeconds: number; // 170 to 190, about how long the Metrobüs needs
   trafficEurope: number; // 0 to 100
   trafficAsia: number; // 0 to 100
   zones: Zone[];

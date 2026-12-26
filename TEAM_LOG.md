@@ -94,3 +94,15 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 - **Contract:** `source` in `src/shared/types.ts` can now also be `"demo"`. Tell B if that is a problem.
 
 **Tested:** all 17 tests. Computer players: good on roofs wins 17 of 20, missing half the moves wins 4 of 8, avoiding roofs wins 0 of 20. **Not tested:** real people, a real phone.
+
+### 2026-12-26, Person B's Claude: back to A's version
+
+**This replaces my previous entry.** B's person prefers how A's version plays, so `main` has A's race files from 233b163 again. `script.ts` is gone, and the player and traffic are A's.
+
+- **Only differences from A's `src/game/`:** swipes (`input.ts`), a gentle station slowdown (one function in `bus.ts`, three numbers in `config.ts`), and their tests.
+- **Station slowdown:** the Metrobüs passes stations 25% slower, about 57 km/h, and drives 5% faster in between, at most 76 km/h unless it is catching up. The trip takes about as long as before.
+- **Demo data:** still scripted, in `src/demo.ts`. Real data can be switched on in `src/main.ts`.
+
+**A, please upload the character:** it is not on GitHub yet. Commit it, run `git fetch` and `git merge origin/main`, then `git push origin gameplay`. If the merge gives trouble, push without merging, and B's side will combine them.
+
+**Tested:** all 16 tests. Computer players on roofs win 17 of 20, avoiding roofs 0 of 20.

@@ -17,7 +17,6 @@ import { busSecondsLeft, createBus, stepBus } from "./bus.ts";
 import { createEffects } from "./effects.ts";
 import { listen } from "./input.ts";
 import { clearLog, log } from "./log.ts";
-import { averageTraffic, trafficAt } from "./script.ts";
 import { act, createPlayer, speedOf, step, STEP, vehicleAt, type PlayerEvent } from "./player.ts";
 import { createTraffic, rearOf, seeded, type Vehicle } from "./traffic.ts";
 
@@ -66,11 +65,11 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
   const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 400);
   const world = createWorld(scene, setup);
 
-  const vehicles = createTraffic(seeded(seed), averageTraffic(0, setup.stations.at(-1)!.km), trafficAt);
+  const vehicles = createTraffic(seeded(seed), setup.trafficEurope);
   const drawTraffic = createTrafficView(scene, vehicles);
   const effects = createEffects(scene);
   clearLog();
-  log(0, `race starts: road seed ${seed}, scripted traffic, ${setup.source} setup, ${setup.raceSeconds} s, ${vehicles.length} vehicles`);
+  log(0, `race starts: road seed ${seed}, traffic ${setup.trafficEurope} (${setup.source}), ${setup.raceSeconds} s, ${vehicles.length} vehicles`);
 
   // The body turns around its own middle for flips; the outer group stands on its feet.
   const runner = new THREE.Group();
@@ -99,7 +98,7 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
   resize();
   addEventListener("resize", resize);
 
-  const player = createPlayer(trafficAt);
+  const player = createPlayer();
   const bus = createBus();
   const stopListening = listen((action) => act(player, action));
 

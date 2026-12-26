@@ -80,11 +80,8 @@ const PATTERNS: Jam[][] = [
   ],
 ];
 
-/**
- * trafficIndex sets how fast all cars drive: 0 is an empty road with fast cars, 100 is full and slow.
- * trafficAt says how close together the jams are at each distance, from 0 (empty) to 1 (full).
- */
-export function createTraffic(random: () => number, trafficIndex: number, trafficAt: (distance: number) => number = () => 1): Vehicle[] {
+/** trafficIndex is the live İBB number: 0 is an empty road with fast cars, 100 is full and slow. */
+export function createTraffic(random: () => number, trafficIndex: number): Vehicle[] {
   const full = Math.max(0, Math.min(1, trafficIndex / 100));
   const speed = CONFIG.trafficSpeedEmpty + (CONFIG.trafficSpeedFull - CONFIG.trafficSpeedEmpty) * full;
   const vehicles: Vehicle[] = [];
@@ -112,6 +109,6 @@ export function createTraffic(random: () => number, trafficIndex: number, traffi
     }
     if (end > TRACK_LENGTH) return vehicles;
     vehicles.push(...added);
-    from = end + CONFIG.patternGapEmpty + (CONFIG.patternGap - CONFIG.patternGapEmpty) * trafficAt(end);
+    from = end + CONFIG.patternGap;
   }
 }
