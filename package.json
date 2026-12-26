@@ -6,6 +6,7 @@
     "dev": "node --env-file-if-exists=.env server/index.ts",
     "dev:recorded": "node server/index.ts --recorded",
     "build": "tsc && vite build",
+    "build:online": "tsc && node scripts/build-online.js",
     "typecheck": "tsc",
     "check-key": "node --env-file=.env check-key.js"
   },

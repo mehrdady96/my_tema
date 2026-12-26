@@ -2,6 +2,8 @@
 // and turns them into the RaceSetup the game needs.
 import fs from "node:fs";
 import type { RaceSetup, Station, Zone } from "../src/shared/types.ts";
+import fallback from "./data/fallback.json" with { type: "json" };
+import route from "./data/route.json" with { type: "json" };
 
 const FLEET_URL = "https://api.ibb.gov.tr/iett/FiloDurum/SeferGerceklesme.asmx";
 const TRAFFIC_URL = "https://api.ibb.gov.tr/tkmservices/api/TrafficData/v1/TrafficIndex_Sc1_Cont";
@@ -12,8 +14,9 @@ const RATE_LIMIT_PAUSE_MS = 5 * 60_000;
 const SAMPLE_LIFETIME_MS = 10 * 60_000; // speeds are averaged over the last 10 minutes
 const LIVE_MAX_AGE_MS = 5 * 60_000; // older data is labelled "recorded"
 const MIN_SAMPLES = 3;
-const CACHE_FILE = ".cache/last-race.json";
-const STATE_FILE = ".cache/live-state.json"; // survives restarts, so a restart costs no extra request
+const CACHE_DIR = process.env.VERCEL ? "/tmp" : ".cache"; // Vercel only allows writing to /tmp
+const CACHE_FILE = `${CACHE_DIR}/last-race.json`;
+const STATE_FILE = `${CACHE_DIR}/live-state.json`; // survives restarts, so a restart costs no extra request
 
 interface RawBus {
   kapino: string; // door number
@@ -26,8 +29,7 @@ interface Point { lat: number; lon: number }
 interface BusFix { km: number; time: number }
 interface SpeedSample { km: number; kmh: number; time: number }
 
-const route: { stations: (Station & Point)[] } = JSON.parse(fs.readFileSync("server/data/route.json", "utf8"));
-const stations = route.stations;
+const stations: (Station & Point)[] = route.stations;
 
 const ZONES: Omit<Zone, "busKmh">[] = [
   { name: "Beylikdüzü", startKm: 0, endKm: 9.47, side: "europe" },
@@ -157,8 +159,7 @@ export async function poll(): Promise<void> {
 
 /** Newest data first, then the last race saved on this machine, then the example in the project. */
 export function getRaceSetup(): RaceSetup {
-  const setup = latest ?? readJson<RaceSetup>(CACHE_FILE) ?? readJson<RaceSetup>("server/data/fallback.json");
-  if (!setup) throw new Error("No race data available");
+  const setup = latest ?? readJson<RaceSetup>(CACHE_FILE) ?? (fallback as RaceSetup);
   const fresh = Date.now() - Date.parse(setup.fetchedAt) < LIVE_MAX_AGE_MS;
   return { ...setup, source: fresh ? "live" : "recorded" };
 }
@@ -172,7 +173,7 @@ function readJson<T>(file: string): T | null {
 }
 
 function saveState(): void {
-  fs.mkdirSync(".cache", { recursive: true });
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
   const state: LiveState = { nextPoll, fixes: [...lastFix], samples };
   fs.writeFileSync(STATE_FILE, JSON.stringify(state));
 }
@@ -188,6 +189,11 @@ export async function pollAndPlanNext(): Promise<number> {
   }
   saveState();
   return nextPoll;
+}
+
+/** For online hosting, where nothing runs between visits: asks İETT only if a minute has passed. */
+export async function pollIfDue(): Promise<void> {
+  if (Date.now() >= nextPoll) await pollAndPlanNext();
 }
 
 export function startLiveData(): void {
