@@ -1,0 +1,253 @@
+{
+ "source": "live",
+ "fetchedAt": "2026-12-26T11:59:52.865Z",
+ "rivalBus": "A5065",
+ "rivalStation": "B.SONDURAK",
+ "estimatedMinutes": 81,
+ "raceSeconds": 181,
+ "trafficEurope": 69,
+ "trafficAsia": 76,
+ "zones": [
+  {
+   "name": "Beylikdüzü",
+   "startKm": 0,
+   "endKm": 9.47,
+   "side": "europe",
+   "busKmh": 33
+  },
+  {
+   "name": "Küçükçekmece",
+   "startKm": 9.47,
+   "endKm": 14.57,
+   "side": "europe",
+   "busKmh": 32
+  },
+  {
+   "name": "Sefaköy",
+   "startKm": 14.57,
+   "endKm": 20.64,
+   "side": "europe",
+   "busKmh": 45
+  },
+  {
+   "name": "İncirli",
+   "startKm": 20.64,
+   "endKm": 26.84,
+   "side": "europe",
+   "busKmh": 40
+  },
+  {
+   "name": "Topkapı",
+   "startKm": 26.84,
+   "endKm": 30.33,
+   "side": "europe",
+   "busKmh": 39
+  },
+  {
+   "name": "Haliç",
+   "startKm": 30.33,
+   "endKm": 35.28,
+   "side": "europe",
+   "busKmh": 37
+  },
+  {
+   "name": "Mecidiyeköy",
+   "startKm": 35.28,
+   "endKm": 37.94,
+   "side": "europe",
+   "busKmh": 35
+  },
+  {
+   "name": "Boğaz Köprüsü",
+   "startKm": 37.94,
+   "endKm": 42.17,
+   "side": "europe",
+   "busKmh": 28
+  },
+  {
+   "name": "Kadıköy",
+   "startKm": 42.17,
+   "endKm": 48.52,
+   "side": "asia",
+   "busKmh": 37
+  }
+ ],
+ "stations": [
+  {
+   "name": "B.SONDURAK",
+   "km": 0
+  },
+  {
+   "name": "BEYKENT",
+   "km": 0.36
+  },
+  {
+   "name": "CUMHURİYET MAHALLESİ",
+   "km": 1.41
+  },
+  {
+   "name": "B.BELEDİYE",
+   "km": 2.1
+  },
+  {
+   "name": "BEYLİKDÜZÜ",
+   "km": 2.79
+  },
+  {
+   "name": "GÜZELYURT",
+   "km": 3.6
+  },
+  {
+   "name": "HARAMİDERE",
+   "km": 4.24
+  },
+  {
+   "name": "H.SANAYİ",
+   "km": 5.24
+  },
+  {
+   "name": "SAADETDERE MAHALLESİ",
+   "km": 6.1
+  },
+  {
+   "name": "MUSTAFA KEMALPAŞA",
+   "km": 7.36
+  },
+  {
+   "name": "CİHANGİR - ÜNİV.MAH.",
+   "km": 8.24
+  },
+  {
+   "name": "AVCILAR MRK.ÜNV.KMP.",
+   "km": 9.47
+  },
+  {
+   "name": "ŞÜKRÜBEY",
+   "km": 10.11
+  },
+  {
+   "name": "İBB SOSYAL TESİSLERİ",
+   "km": 11.22
+  },
+  {
+   "name": "KÜÇÜKÇEKMECE",
+   "km": 13.51
+  },
+  {
+   "name": "CENNET MAHALLESİ",
+   "km": 14.57
+  },
+  {
+   "name": "FLORYA",
+   "km": 15.03
+  },
+  {
+   "name": "BEŞYOL",
+   "km": 16.08
+  },
+  {
+   "name": "SEFAKÖY",
+   "km": 16.64
+  },
+  {
+   "name": "YENİBOSNA",
+   "km": 19.8
+  },
+  {
+   "name": "ŞİRİNEVLER",
+   "km": 20.64
+  },
+  {
+   "name": "BAHÇELİEVLER",
+   "km": 22.28
+  },
+  {
+   "name": "İNCİRLİ",
+   "km": 23.26
+  },
+  {
+   "name": "ZEYTİNBURNU",
+   "km": 24.68
+  },
+  {
+   "name": "MERTER",
+   "km": 25.45
+  },
+  {
+   "name": "CEVİZLİBAĞ",
+   "km": 26.84
+  },
+  {
+   "name": "TOPKAPI - ŞEHİT MUSTAFA CAMBAZ",
+   "km": 27.59
+  },
+  {
+   "name": "BAYRAMPAŞA - MALTEPE / KOÇ ÜNİVERSİTESİ HASTANESİ",
+   "km": 28.18
+  },
+  {
+   "name": "EDİRNEKAPI",
+   "km": 29.49
+  },
+  {
+   "name": "AYVANSARAY EYÜPSULTAN",
+   "km": 30.33
+  },
+  {
+   "name": "HALICIOĞLU",
+   "km": 31.56
+  },
+  {
+   "name": "OKMEYDANI",
+   "km": 33.11
+  },
+  {
+   "name": "DARÜLACEZE PERPA",
+   "km": 33.92
+  },
+  {
+   "name": "OKMEYDANI HASTANE",
+   "km": 34.84
+  },
+  {
+   "name": "ÇAĞLAYAN",
+   "km": 35.28
+  },
+  {
+   "name": "MECİDİYEKÖY",
+   "km": 36.18
+  },
+  {
+   "name": "ZİNCİRLİKUYU",
+   "km": 37.94
+  },
+  {
+   "name": "15 TEMMUZ ŞEHİTLER KÖPRÜSÜ",
+   "km": 42.17
+  },
+  {
+   "name": "BURHANİYE",
+   "km": 42.71
+  },
+  {
+   "name": "ALTUNİZADE",
+   "km": 43.81
+  },
+  {
+   "name": "ACIBADEM",
+   "km": 44.9
+  },
+  {
+   "name": "UZUNÇAYIR",
+   "km": 46.63
+  },
+  {
+   "name": "FİKİRTEPE",
+   "km": 47.59
+  },
+  {
+   "name": "SÖĞÜTLÜÇEŞME",
+   "km": 48.52
+  }
+ ]
+}

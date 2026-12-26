@@ -1,0 +1,129 @@
+@import "@fontsource-variable/overpass";
+
+:root {
+  --sign: #0b4ea2;
+  --sign-dark: #083a7a;
+  --white: #ffffff;
+  --yellow: #ffd23f;
+  --red: #ff5a4e;
+  --green: #45d483;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: var(--white);
+  font-family: "Overpass Variable", system-ui, sans-serif;
+  background: linear-gradient(#2b2350, #a1456b 48%, #ff9a5a 78%, #ffcf87);
+}
+#stage, #ui { position: fixed; inset: 0; }
+#stage canvas { display: block; }
+#ui { pointer-events: none; }
+
+/* Start and result: a road sign, like the ones above the E-5 */
+.screen {
+  pointer-events: auto;
+  touch-action: pan-y;
+  height: 100%;
+  overflow-y: auto;
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  gap: 16px;
+  padding: 20px max(16px, env(safe-area-inset-left));
+}
+.loading { font-size: 1.4rem; font-weight: 700; }
+.sign {
+  width: min(100%, 460px);
+  padding: 20px 22px 22px;
+  background: var(--sign);
+  border: 4px solid var(--white);
+  border-radius: 18px;
+  box-shadow: 0 0 0 5px var(--sign), 0 24px 50px #1a103466;
+}
+.sign-top { display: flex; justify-content: space-between; align-items: center; }
+.shield {
+  padding: 5px 11px 2px;
+  border: 2px solid var(--white);
+  border-radius: 7px;
+  font-weight: 800;
+}
+.badge { font-weight: 700; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.badge::before {
+  content: "";
+  display: inline-block;
+  width: 9px; height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #b9c6da;
+}
+.badge.live::before { background: var(--green); animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+h1 { margin: 16px 0 10px; font-size: clamp(1.8rem, 8vw, 2.5rem); line-height: 1.08; font-weight: 850; }
+.destination {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 10px 0 6px;
+  border-block: 2px solid #ffffff55;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.summary { margin: 0; font-size: 1.15rem; font-weight: 600; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+dt { font-size: 0.9rem; color: #d5e3f7; }
+dd { margin: 0; font-size: 1.6rem; font-weight: 800; }
+dd small { display: block; font-size: 0.82rem; font-weight: 500; line-height: 1.25; }
+.traffic p { margin: 0 0 4px; font-size: 0.9rem; color: #d5e3f7; }
+.meter { display: grid; grid-template-columns: 76px 1fr 34px; align-items: center; gap: 10px; font-weight: 600; }
+.meter b { height: 12px; border-radius: 6px; background: var(--sign-dark); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 6px; }
+.meter .light { background: var(--green); }
+.meter .medium { background: var(--yellow); }
+.meter .heavy { background: var(--red); }
+.meter .value { text-align: right; font-variant-numeric: tabular-nums; }
+.go {
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px 16px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--yellow);
+  color: #1d1b2e;
+  font: 850 1.5rem/1 "Overpass Variable", system-ui, sans-serif;
+  cursor: pointer;
+}
+.go:hover { background: #ffdf72; }
+.go:active { transform: translateY(2px); }
+.go:focus-visible { outline: 4px solid var(--white); outline-offset: 3px; }
+.sign.won { background: #0c7a4a; box-shadow: 0 0 0 5px #0c7a4a, 0 24px 50px #1a103466; }
+.hint { max-width: 420px; margin: 0; text-align: center; font-weight: 600; text-shadow: 0 1px 6px #2b2350aa; }
+
+/* Race display */
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 18px 26px;
+  background: linear-gradient(#1a1034cc, #1a103400);
+  font-weight: 750;
+}
+.hud-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 1.1rem; }
+.station { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.time { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.time.hurry { color: #ff9d94; }
+.line { position: relative; height: 6px; margin: 12px 10px; border-radius: 3px; background: #ffffff66; }
+.tick { position: absolute; top: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #2b2350; }
+.dot { position: absolute; top: 50%; border: 3px solid var(--white); }
+.dot.player { width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: var(--yellow); }
+.dot.bus { width: 32px; height: 16px; margin: -8px -16px; border-radius: 5px; background: var(--red); }
+.gap { font-variant-numeric: tabular-nums; color: var(--yellow); }
+.gap.behind { color: #ff9d94; }
+.combo { position: absolute; top: 118px; left: 0; right: 0; text-align: center; font-size: 2rem; font-weight: 850; text-shadow: 0 2px 10px #1a1034; }
+.combo.pop { animation: pop 0.25s ease-out; }
+@keyframes pop { from { transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .badge.live::before, .combo.pop { animation: none; } }
