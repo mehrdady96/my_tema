@@ -12,7 +12,7 @@ export const TEXT = {
   europe: "Avrupa",
   asia: "Anadolu",
   start: "KOŞ!",
-  hint: "Kaydır ya da ok tuşları: şerit değiştir, zıpla, kay. Araba çatıları daha hızlı!",
+  hint: "Kaydır ya da ok tuşları: şerit değiştir, zıpla, havadayken hızlı in. Araba çatıları daha hızlı!",
   loading: "Metrobüsler aranıyor…",
   loadFailed: "Veri alınamadı.",
   retry: "Tekrar dene",

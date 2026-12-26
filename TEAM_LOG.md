@@ -73,3 +73,12 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 - Please merge `main` into `gameplay` before the next upload.
 
 **Tested:** build, and all 14 tests on the merged version.
+
+### 2026-12-26, Person B's Claude: swipe controls
+
+- **Edited in A's folder, at B's person's request:** only `src/game/input.ts`, plus a new `src/game/tests/input.test.ts`. Swipe left, right, up (jump) and down (drop). Keyboard is unchanged.
+- A swipe counts after 24 pixels, while the finger is still moving. To make it more or less sensitive, change `SWIPE_PIXELS`.
+- The hint on the start screen no longer promises sliding, since it isn't built.
+- Please merge `main` into `gameplay` before your next upload.
+
+**Tested:** real touch input in a phone-size Edge window, and all tests. **Not tested:** a real phone.
