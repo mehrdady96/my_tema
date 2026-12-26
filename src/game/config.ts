@@ -1,6 +1,6 @@
 // Every number that changes how the game feels. Edit, save, and the page reloads.
 export const CONFIG = {
-  // Speed, in metres per second. The bus averages about 20.
+  // Player speed, in metres per second. The bus averages about 20.
   groundSpeed: 18.4,
   roofSpeed: 23,
 
@@ -19,10 +19,21 @@ export const CONFIG = {
   crashSpeedFactor: 0.25,
   crashSeconds: 2,
   protectionSeconds: 1,
+  protectionClearAhead: 6, // protection lasts until this many metres ahead are free
 
-  // Traffic, in metres.
+  // The Metrobüs speeds up when it is behind the player and slows down when it is ahead.
+  busGapForDouble: 150, // smaller = reacts harder, so the race stays closer
+  busFastest: 1.35, // times its normal speed
+  busSlowest: 0.75,
+  busZoneEffect: 0.15, // how much live speeds per district matter (0.15 = up to 15%)
+  busSprintFrom: 0.9, // the last part of the race ignores live speeds, so the finish is fair
+
+  // Traffic, in metres and metres per second.
+  trafficSpeedEmpty: 7, // when the İBB index is 0
+  trafficSpeedFull: 2.5, // when the İBB index is 100
+  trafficSway: 1, // jams creep this far forwards and back, like stop-and-go traffic
+  trafficSwaySeconds: 7,
   firstVehicleAt: 45,
-  bumperGap: 1, // inside a jam: so small that a jam works as one long roof
+  bumperGap: 0.75, // inside a jam. Keep below 0.8 (the player's depth), or players fall between cars
   patternGap: 12, // between patterns: one roof jump
-  emptyBeforeFinish: 40,
 };

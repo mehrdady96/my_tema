@@ -1,4 +1,4 @@
-// Builds the traffic for a race from small hand-made patterns.
+// Builds the traffic for a race from small hand-made patterns, and says where each vehicle is at any moment.
 import { TRACK_LENGTH, VEHICLES, type VehicleKind } from "../shared/types.ts";
 import { CONFIG } from "./config.ts";
 
@@ -6,9 +6,26 @@ export interface Vehicle {
   id: number;
   kind: VehicleKind;
   lane: number; // 0 left, 1 middle, 2 right
-  start: number; // metres from the start line to its back bumper
-  end: number;
+  variant: number; // which paint colour
+  home: number; // metres from the start line to its back bumper when the race begins
+  length: number;
   height: number;
+  speed: number; // metres per second
+  sway: number; // where its jam is in the stop-and-go rhythm. Vehicles in one jam share it
+}
+
+/** Metres from the start line to the back bumper, some seconds into the race. */
+export function rearOf(v: Vehicle, seconds: number): number {
+  const rhythm = (seconds / CONFIG.trafficSwaySeconds) * Math.PI * 2;
+  return v.home + v.speed * seconds + v.sway * Math.sin(rhythm + v.sway * 9);
+}
+
+/** Repeatable random numbers: the same seed always gives the same road. */
+export function seeded(seed: number): () => number {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
 }
 
 /** A line of vehicles, bumper to bumper, in one lane. */
@@ -63,7 +80,10 @@ const PATTERNS: Jam[][] = [
   ],
 ];
 
-export function createTraffic(random: () => number = Math.random): Vehicle[] {
+/** trafficIndex is the live İBB number: 0 is an empty road with fast cars, 100 is full and slow. */
+export function createTraffic(random: () => number, trafficIndex: number): Vehicle[] {
+  const full = Math.max(0, Math.min(1, trafficIndex / 100));
+  const speed = CONFIG.trafficSpeedEmpty + (CONFIG.trafficSpeedFull - CONFIG.trafficSpeedEmpty) * full;
   const vehicles: Vehicle[] = [];
   let from: number = CONFIG.firstVehicleAt;
   let previous = -1;
@@ -75,16 +95,19 @@ export function createTraffic(random: () => number = Math.random): Vehicle[] {
     previous = pick;
 
     const added: Vehicle[] = [];
+    let end = from;
     for (const jam of PATTERNS[pick]) {
-      let start = from + jam.at;
+      let home = from + jam.at;
+      const sway = (random() * 2 - 1) * CONFIG.trafficSway;
       for (const kind of jam.kinds) {
         const { length, height } = VEHICLES[kind];
-        added.push({ id: vehicles.length + added.length, kind, lane: jam.lane, start, end: start + length, height });
-        start += length + CONFIG.bumperGap;
+        const id = vehicles.length + added.length;
+        added.push({ id, kind, lane: jam.lane, variant: Math.floor(random() * 7), home, length, height, speed, sway });
+        end = Math.max(end, home + length);
+        home += length + CONFIG.bumperGap;
       }
     }
-    const end = Math.max(...added.map((v) => v.end));
-    if (end > TRACK_LENGTH - CONFIG.emptyBeforeFinish) return vehicles;
+    if (end > TRACK_LENGTH) return vehicles;
     vehicles.push(...added);
     from = end + CONFIG.patternGap;
   }

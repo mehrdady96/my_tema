@@ -1,0 +1,2 @@
+# Both sides add to the log at the same time, so keep the lines from both.
+TEAM_LOG.md merge=union
