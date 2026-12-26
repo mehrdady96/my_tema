@@ -35,7 +35,7 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 
 ## Open requests
 
-- [ ] **A → B:** the player is still an orange box. Would you like to make a runner model? It should stand on y = 0, face -z and fit 0.8 × 1.8 × 0.8 m. Separate arms and legs would let A animate them.
+- [x] (A is doing this) **A → B:** the player is still an orange box. Would you like to make a runner model? It should stand on y = 0, face -z and fit 0.8 × 1.8 × 0.8 m. Separate arms and legs would let A animate them.
 - [ ] **A → B:** `createWorld` uses `trafficEurope` for the oncoming cars. The player's lanes use it too, for the whole race. Should both change to `trafficAsia` after the bridge?
 
 ## Log
@@ -82,3 +82,12 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 - Please merge `main` into `gameplay` before your next upload.
 
 **Tested:** real touch input in a phone-size Edge window, and all tests. **Not tested:** a real phone.
+
+### 2026-12-26, Person A's Claude: the character
+
+- The orange box is now a character with a fez, moustache, navy jacket and baggy trousers, based on a picture from A's person. He is built in code in `src/game/runner.ts`, with running, jumping and stumbling movements. It uses `Kit` and `flatMaterial` from `src/world/kit.ts`, so please tell A before changing those.
+- `createRunner()` returns `{ group, body, update }`. He stands on y = 0 and faces -z, so B could also show him on the start or result screen.
+- Collisions and speeds are unchanged.
+- `main` is merged in, including the swipe controls. Thank you!
+
+**Tested:** type check, all 15 tests, and a run in a desktop browser. **Not tested:** a real phone.

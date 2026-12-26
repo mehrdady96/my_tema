@@ -6,6 +6,7 @@
 //   the Metrobüs is too fast/slow   bus.ts
 //   any number                      config.ts
 //   dust and rings                  effects.ts
+//   how the character looks, moves  runner.ts
 //   what happened in the last race  F12 console, lines starting with [game] (log.ts)
 //
 // Testing help in the address: ?seed=123 repeats a road, ?fast=20 runs 20 times faster.
@@ -18,6 +19,7 @@ import { createEffects } from "./effects.ts";
 import { listen } from "./input.ts";
 import { clearLog, log } from "./log.ts";
 import { act, createPlayer, speedOf, step, STEP, vehicleAt, type PlayerEvent } from "./player.ts";
+import { createRunner } from "./runner.ts";
 import { createTraffic, rearOf, seeded, type Vehicle } from "./traffic.ts";
 
 const SEE_AHEAD = 320; // metres; the city's fog hides everything further away
@@ -71,11 +73,8 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
   clearLog();
   log(0, `race starts: road seed ${seed}, traffic ${setup.trafficEurope} (${setup.source}), ${setup.raceSeconds} s, ${vehicles.length} vehicles`);
 
-  // The body turns around its own middle for flips; the outer group stands on its feet.
-  const runner = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.8, 0.8), new THREE.MeshLambertMaterial({ color: "#ff6b2c" }));
-  body.position.y = 0.9;
-  runner.add(body);
+  const character = createRunner();
+  const { group: runner, body } = character;
   scene.add(runner);
 
   const busModel = createMetrobus();
@@ -163,6 +162,7 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
       runner.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
       runner.rotation.z = (player.x - LANES_X[player.lane]) * 0.12;
       body.rotation.x = -(1 - flip) * Math.PI * 2;
+      character.update(dt, { speed: speedOf(player), inAir: !player.standing && player.lateJump === 0, stumbling: player.slowFor > 0 });
       runner.visible = !player.ghost || Math.floor(player.seconds * 10) % 2 === 0;
       const below = vehicleAt(vehicles, player.bodyLane, player.distance, player.seconds);
       shadow.position.set(player.x, (below && player.y >= below.height - 0.4 ? below.height : 0) + 0.05, z);
