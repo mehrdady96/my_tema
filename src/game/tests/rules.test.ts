@@ -1,10 +1,10 @@
 // Checks jumping, landing, crashing, traffic and the bus. Run all tests with: node --test "src/game/tests/*.test.ts"
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { VEHICLES, type VehicleKind } from "../../shared/types.ts";
-import { createBus, normalBusSpeed, stepBus } from "../bus.ts";
+import { TRACK_LENGTH, VEHICLES, type VehicleKind } from "../../shared/types.ts";
+import { busSecondsLeft, createBus, stepBus, topBusSpeed } from "../bus.ts";
 import { CONFIG } from "../config.ts";
-import { act, createPlayer, step, STEP, type Action } from "../player.ts";
+import { act, createPlayer, speedOf, step, STEP, type Action } from "../player.ts";
 import { createTraffic, rearOf, seeded, type Vehicle } from "../traffic.ts";
 import { setupWith, vehicle } from "./helpers.ts";
 
@@ -72,7 +72,7 @@ test("a crash costs about 30 metres, and one jam causes only one crash", () => {
     assert.equal(p.crashes, 1);
     assert.equal(p.ghost, false);
     const lost = seconds * CONFIG.groundSpeed - p.distance;
-    assert.ok(lost > 26 && lost < 33, `lost ${lost}`);
+    assert.ok(lost > 26 && lost < 36, `lost ${lost}`);
   }
 });
 
@@ -100,16 +100,36 @@ test("moving traffic never overlaps and never blocks all three lanes with tall v
   }
 });
 
-test("the bus speeds up when behind and slows down when ahead", () => {
+test("the bus slows down at every station and drives at full speed between them", () => {
   const setup = setupWith(180);
-  const speedWhen = (playerAhead: number) => {
-    const bus = { ...createBus(), distance: 3400 }; // the sprint, where live speeds do not apply
-    stepBus(bus, setup, bus.distance + playerAhead, STEP);
-    return bus.speed / normalBusSpeed(setup);
+  const metres = TRACK_LENGTH / setup.stations.at(-1)!.km;
+  const stops = setup.stations.slice(1, -1).map((s) => s.km * metres + CONFIG.busHalfLength);
+  const top = topBusSpeed(setup);
+  const speedAt = (distance: number, playerAhead = 0) => {
+    const bus = { ...createBus(), distance };
+    stepBus(bus, setup, distance + playerAhead, STEP);
+    return bus.speed / top;
   };
-  assert.equal(speedWhen(0), 1);
-  assert.ok(speedWhen(20) > 1.1);
-  assert.ok(speedWhen(-20) < 0.9);
-  assert.equal(speedWhen(500), CONFIG.busFastest);
-  assert.equal(speedWhen(-500), CONFIG.busSlowest);
+  for (const stop of stops) assert.ok(speedAt(stop) < 0.45, `too fast at ${stop}`);
+  for (let d = 0; d < TRACK_LENGTH; d += 5) {
+    if (stops.every((stop) => Math.abs(stop - d) > CONFIG.busStationZone + 1)) assert.equal(speedAt(d), 1);
+  }
+  assert.ok(speedAt(stops[5], -30) < 0.1, "waits longer when it is ahead");
+  assert.ok(speedAt(stops.at(-1)! + 60, -500) >= 0.79, "eases off only a little");
+  assert.equal(speedAt(stops.at(-1)! + 60, 500), CONFIG.busFastest);
+});
+
+test("the clock matches a bus that keeps to its timetable", () => {
+  const setup = setupWith(180);
+  const bus = createBus();
+  assert.ok(Math.abs(busSecondsLeft(bus, setup) - 180) < 0.01);
+  let seconds = 0;
+  for (; bus.distance < TRACK_LENGTH; seconds += STEP) stepBus(bus, setup, bus.distance, STEP);
+  assert.ok(Math.abs(seconds - 180) < 1.5, `took ${seconds}`);
+});
+
+test("heavy traffic slows the player on the road, but not on roofs", () => {
+  const speed = (traffic: number, fromRoof: boolean) => speedOf({ ...createPlayer(() => traffic), fromRoof });
+  assert.ok(speed(1, false) < speed(0, false) * 0.8);
+  assert.equal(speed(1, true), speed(0, true));
 });

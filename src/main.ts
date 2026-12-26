@@ -1,5 +1,6 @@
 // Moves between the screens: load data, start, race, result, and round again.
 import "./ui/style.css";
+import { demoSetup } from "./demo.ts";
 import { runRace } from "./game/index.ts";
 import type { RaceSetup } from "./shared/types.ts";
 import { createHud } from "./ui/hud.ts";
@@ -7,7 +8,10 @@ import { showLoadFailed, showLoading, showResult, showStart } from "./ui/screens
 
 const stage = document.querySelector<HTMLElement>("#stage")!;
 
+const USE_REAL_DATA = false; // false: the scripted race in demo.ts. true: İBB and İETT data from /api/race
+
 async function loadRace(): Promise<RaceSetup> {
+  if (!USE_REAL_DATA) return demoSetup;
   for (;;) {
     showLoading();
     try {

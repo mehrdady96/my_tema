@@ -1,15 +1,14 @@
 // Plays whole races as an average player, to check that the race is close and that roofs matter.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTraffic, seeded } from "../traffic.ts";
-import { averagePlayer, setupWith } from "./helpers.ts";
+import { averagePlayer, roadWith, setupWith } from "./helpers.ts";
 
 test("races are close, usually won on the roofs and lost by avoiding them", () => {
-  const setup = setupWith(180);
+  const setup = setupWith(188);
   let roofWins = 0;
   let groundWins = 0;
   for (let seed = 1; seed <= 20; seed++) {
-    const vehicles = createTraffic(seeded(seed), [15, 45, 70, 95][seed % 4]);
+    const vehicles = roadWith(seed);
     const roofs = averagePlayer(vehicles, setup, true);
     const ground = averagePlayer(vehicles, setup, false);
     if (roofs.won) roofWins++;
@@ -21,7 +20,7 @@ test("races are close, usually won on the roofs and lost by avoiding them", () =
           `ground ${ground.won ? "won" : "lost"}, end gap ${ground.endGap.toFixed(0)} m`,
       );
     }
-    assert.ok(roofs.largestGap < 80, `road ${seed}: gap grew to ${roofs.largestGap}`);
+    assert.ok(roofs.largestGap < 110, `road ${seed}: gap grew to ${roofs.largestGap}`);
   }
   console.log(`average player on roofs wins ${roofWins} of 20, avoiding roofs ${groundWins} of 20`);
   assert.ok(roofWins >= 14);

@@ -2,6 +2,7 @@
 export const TEXT = {
   live: "CANLI",
   recorded: "KAYITLI VERİ",
+  demo: "DEMO",
   destination: "Söğütlüçeşme",
   headline: "Metrobüsten önce var!",
   rival: "Rakibin",
@@ -12,7 +13,7 @@ export const TEXT = {
   europe: "Avrupa",
   asia: "Anadolu",
   start: "KOŞ!",
-  hint: "Kaydır ya da ok tuşları: şerit değiştir, zıpla, havadayken hızlı in. Araba çatıları daha hızlı!",
+  hint: "Kaydır ya da ok tuşları: şerit değiştir, zıpla, havadayken hızlı in. Trafik yolda yavaşlatır, çatılarda yavaşlatmaz!",
   loading: "Metrobüsler aranıyor…",
   loadFailed: "Veri alınamadı.",
   retry: "Tekrar dene",

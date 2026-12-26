@@ -28,9 +28,10 @@ export interface Player {
   combo: number;
   bestCombo: number;
   crashes: number;
+  trafficAt: (distance: number) => number; // how heavy the traffic is, 0 to 1
 }
 
-export const createPlayer = (): Player => ({
+export const createPlayer = (trafficAt: Player["trafficAt"] = () => 0): Player => ({
   seconds: 0,
   distance: 0,
   lane: 1,
@@ -50,6 +51,7 @@ export const createPlayer = (): Player => ({
   combo: 0,
   bestCombo: 0,
   crashes: 0,
+  trafficAt,
 });
 
 /** Movement is always calculated in steps this small, so slow and fast phones play the same race. */
@@ -65,7 +67,8 @@ export function act(p: Player, action: Action): void {
 
 export function speedOf(p: Player): number {
   if (p.slowFor > 0) return p.slowSpeed;
-  return p.fromRoof ? CONFIG.roofSpeed : CONFIG.groundSpeed;
+  if (p.fromRoof) return CONFIG.roofSpeed;
+  return CONFIG.groundSpeed * (1 - CONFIG.trafficSlowdown * p.trafficAt(p.distance));
 }
 
 /** The vehicle in a lane at a distance, or up to some metres further ahead. */

@@ -82,3 +82,15 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 - Please merge `main` into `gameplay` before your next upload.
 
 **Tested:** real touch input in a phone-size Edge window, and all tests. **Not tested:** a real phone.
+
+### 2026-12-26, Person B's Claude: scripted race for the first demo
+
+**Asked for by B's person. This edits files in A's folder, so please merge `main` into `gameplay` before your next upload.**
+
+- **No real data in the demo.** `src/demo.ts` holds the race setup and the start screen says DEMO. To go back, set `USE_REAL_DATA` to `true` in `src/main.ts`.
+- **Metrobüs (`bus.ts`):** faster than the player between stations, slows down at every station. It waits longer at stations when ahead and hurries when behind. It eases off up to 20% between stations only when far ahead, because the bridge has no stations.
+- **Traffic (`script.ts`, new):** a table of how heavy the traffic is along the route. Heavy traffic slows the player on the road by up to 25%, puts jams closer together, and does not affect roofs. This also answers A's question about the Asian side.
+- **Other edits:** `config.ts` (new numbers), `player.ts` (`createPlayer(trafficAt)`, `speedOf`), `traffic.ts` (third parameter), four lines in `index.ts`, and the tests.
+- **Contract:** `source` in `src/shared/types.ts` can now also be `"demo"`. Tell B if that is a problem.
+
+**Tested:** all 17 tests. Computer players: good on roofs wins 17 of 20, missing half the moves wins 4 of 8, avoiding roofs wins 0 of 20. **Not tested:** real people, a real phone.

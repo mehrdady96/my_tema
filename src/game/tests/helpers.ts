@@ -3,10 +3,14 @@ import { readFileSync } from "node:fs";
 import { TRACK_LENGTH, VEHICLES, type RaceSetup, type VehicleKind } from "../../shared/types.ts";
 import { createBus, stepBus, type Bus } from "../bus.ts";
 import { act, createPlayer, step, STEP, type Action, type Player } from "../player.ts";
-import { rearOf, type Vehicle } from "../traffic.ts";
+import { averageTraffic, trafficAt } from "../script.ts";
+import { createTraffic, rearOf, seeded, type Vehicle } from "../traffic.ts";
 
 const recorded: RaceSetup = JSON.parse(readFileSync(new URL("../../../server/data/fallback.json", import.meta.url), "utf8"));
 export const setupWith = (raceSeconds: number): RaceSetup => ({ ...recorded, raceSeconds });
+
+/** The road of a real race. */
+export const roadWith = (seed: number) => createTraffic(seeded(seed), averageTraffic(0, 48.52), trafficAt);
 
 export const vehicle = (kind: VehicleKind, lane: number, home: number, id = 0, speed = 0): Vehicle => ({
   id, kind, lane, home, speed, variant: 0, sway: 0, length: VEHICLES[kind].length, height: VEHICLES[kind].height,
@@ -23,7 +27,7 @@ const DECIDE_EVERY = 18; // steps, 0.15 s
 
 /** An average player: tries each key, looks one second ahead and takes the best. */
 export function averagePlayer(vehicles: Vehicle[], setup: RaceSetup, useRoofs: boolean) {
-  const p = createPlayer();
+  const p = createPlayer(trafficAt);
   const bus = createBus();
   const choices: Action[][] = [[], ["left"], ["right"], ["jump"], ["left", "jump"], ["right", "jump"]];
   let largestGap = 0;
@@ -56,7 +60,7 @@ export function averagePlayer(vehicles: Vehicle[], setup: RaceSetup, useRoofs: b
 /** A very good player: follows many different routes at once and keeps the furthest ones. */
 export function bestPlayer(vehicles: Vehicle[], setup: RaceSetup) {
   const choices: Action[][] = [[], ["left"], ["right"], ["jump"], ["down"], ["left", "jump"], ["right", "jump"]];
-  let routes = [{ p: createPlayer(), bus: createBus() }];
+  let routes = [{ p: createPlayer(trafficAt), bus: createBus() }];
   for (;;) {
     const first = routes[0];
     if (finished(first.p, first.bus)) return { won: first.p.distance >= TRACK_LENGTH, seconds: first.p.seconds };

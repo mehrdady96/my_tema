@@ -1,7 +1,8 @@
 // Every number that changes how the game feels. Edit, save, and the page reloads.
 export const CONFIG = {
   // Player speed, in metres per second. The bus averages about 20.
-  groundSpeed: 18.4,
+  groundSpeed: 19.4, // on an empty road
+  trafficSlowdown: 0.25, // how much full traffic slows the player on the road. Roofs are not affected
   roofSpeed: 23,
 
   // Jumping: about 2.6 m high and 0.83 s long.
@@ -21,12 +22,16 @@ export const CONFIG = {
   protectionSeconds: 1,
   protectionClearAhead: 6, // protection lasts until this many metres ahead are free
 
-  // The Metrobüs speeds up when it is behind the player and slows down when it is ahead.
-  busGapForDouble: 150, // smaller = reacts harder, so the race stays closer
+  // The Metrobüs slows down mainly at stations.
+  busStationZone: 18, // metres before and after a station
+  busStationSlowdown: 0.6, // 0.6 = passes the platform at 40% of its top speed
+  busHalfLength: 9, // so that its middle, not its nose, is slowest at the platform
+  // Keeping the race close: it waits longer at stations when ahead, and drives faster when behind.
+  busLongestWait: 0.93,
+  busGapForLongestWait: 25, // metres ahead
+  busEaseOff: 0.2, // and up to 20% slower between stations when it is twice that far ahead
+  busGapForDouble: 150, // smaller = reacts harder when it is behind
   busFastest: 1.35, // times its normal speed
-  busSlowest: 0.75,
-  busZoneEffect: 0.15, // how much live speeds per district matter (0.15 = up to 15%)
-  busSprintFrom: 0.9, // the last part of the race ignores live speeds, so the finish is fair
 
   // Traffic, in metres and metres per second.
   trafficSpeedEmpty: 7, // when the İBB index is 0
@@ -35,5 +40,6 @@ export const CONFIG = {
   trafficSwaySeconds: 7,
   firstVehicleAt: 45,
   bumperGap: 0.75, // inside a jam. Keep below 0.8 (the player's depth), or players fall between cars
-  patternGap: 12, // between patterns: one roof jump
+  patternGap: 12, // between patterns in full traffic: one roof jump
+  patternGapEmpty: 18, // on an empty road
 };
