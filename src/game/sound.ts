@@ -1,9 +1,11 @@
 // All sounds, made in code: no audio files. Only for the ears: nothing here changes the race.
 // Too loud, too quiet or annoying? Change the numbers in VOLUME. Set one to 0 to switch that sound off.
 import type { VehicleKind } from "../shared/types.ts";
+import { createMusic } from "./music.ts";
 
 const VOLUME = {
   everything: 0.9,
+  music: 0.2,
   steps: 0.22,
   jump: 0.4,
   land: 0.6,
@@ -16,9 +18,9 @@ const VOLUME = {
   finish: 0.3,
 };
 
-// A bright five-note scale. Each new roof in a combo plays the next note.
-const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-const note = (steps: number, base = 392) => base * 2 ** (steps / 12);
+// Each new roof in a combo plays the next note. They come from the music's own scale, starting on D.
+const SCALE = [0, 4, 5, 7, 10, 12, 16, 17, 19, 22, 24];
+const note = (steps: number, base = 293.66) => base * 2 ** (steps / 12);
 
 export interface RoadState {
   speed: number; // of the player, metres per second
@@ -26,6 +28,7 @@ export interface RoadState {
   onRoof: boolean;
   busAhead: number; // metres, negative when the bus is behind
   busSpeed: number;
+  progress: number; // of the player, 0 to 1
 }
 
 /** Works with a normal audio context in the game and an offline one in checks. */
@@ -84,6 +87,8 @@ export function createSound(ctx: BaseAudioContext, muted = false) {
     tone("square", 415 * pitch, 413 * pitch, seconds, volume * 0.5, delay, 0.015);
     tone("sawtooth", 523 * pitch, 521 * pitch, seconds, volume * 0.5, delay, 0.015);
   };
+
+  const music = createMusic(ctx, master, VOLUME.music);
 
   // Sounds that play during the whole race
   const background = ctx.createGain();
@@ -158,6 +163,7 @@ export function createSound(ctx: BaseAudioContext, muted = false) {
 
     crash() {
       if (tooSoon("crash")) return;
+      music.dip();
       tone("sine", 170, 38, 0.35, VOLUME.crash);
       noise("lowpass", 4200, 300, 0.4, VOLUME.crash * 0.8);
       tone("square", 310, 270, 0.16, VOLUME.crash * 0.14);
@@ -181,6 +187,7 @@ export function createSound(ctx: BaseAudioContext, muted = false) {
 
     /** Call every frame. */
     update(dt: number, state: RoadState) {
+      music.update(state);
       const now = ctx.currentTime;
       const near = Math.exp(-Math.abs(state.busAhead) / 22);
       engineVolume.gain.setTargetAtTime(VOLUME.bus * near, now, 0.12);
@@ -206,8 +213,9 @@ export function createSound(ctx: BaseAudioContext, muted = false) {
       master.gain.setTargetAtTime(silent ? 0 : VOLUME.everything, ctx.currentTime, 0.02);
     },
 
-    /** Fades out the road and the engine. The finish sound keeps playing. */
+    /** Fades out the music, the road and the engine. The finish sound keeps playing. */
     stop() {
+      music.stop();
       background.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
       road.stop(ctx.currentTime + 1);
       engine.stop(ctx.currentTime + 1);

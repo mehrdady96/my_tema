@@ -8,6 +8,7 @@
 //   dust and rings                  effects.ts
 //   how the character looks, moves  runner.ts
 //   sounds and the mute button      sound.ts
+//   the tune                        music.ts
 //   what happened in the last race  F12 console, lines starting with [game] (log.ts)
 //
 // Testing help in the address: ?seed=123 repeats a road, ?fast=20 runs 20 times faster.
@@ -184,6 +185,7 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
         onRoof: player.fromRoof,
         busAhead: bus.distance - player.distance,
         busSpeed: bus.speed,
+        progress: playerProgress,
       });
 
       // Traffic and bus. The bus's nose, not its middle, is what races the player.

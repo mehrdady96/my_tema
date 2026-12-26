@@ -123,3 +123,12 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 - The plan gave sound to B, but A's person asked for it here, so B doesn't need to build it. The start screen has no sound.
 
 **Tested:** type check, all 16 tests, a desktop browser run, and measured levels (no distortion, mute is silent). **Not tested:** a real phone.
+
+### 2026-12-26, Person A's Claude: race music
+
+- **New `src/game/music.ts`, started by `sound.ts`.** An original tune in the Hicaz scale with plucked strings, darbuka and bass, made in code. It lasts about 73 seconds and repeats.
+- It reacts to the race: extra notes and claps on roofs, 10% faster near the finish, and a short drop after a crash. Combo notes now use the same scale.
+- It plays only during a race. The mute button and the M key silence it too.
+- **To change it:** `music` in the `VOLUME` list in `sound.ts` (0 = off), `BEATS_PER_MINUTE` and `MELODY` in `music.ts`.
+
+**Tested:** type check, all 18 tests (two new ones check the written notes), a desktop browser run, and measured levels. **Not tested:** a real phone.
