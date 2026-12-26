@@ -7,6 +7,7 @@
 //   any number                      config.ts
 //   dust and rings                  effects.ts
 //   how the character looks, moves  runner.ts
+//   sounds and the mute button      sound.ts
 //   what happened in the last race  F12 console, lines starting with [game] (log.ts)
 //
 // Testing help in the address: ?seed=123 repeats a road, ?fast=20 runs 20 times faster.
@@ -20,6 +21,7 @@ import { listen } from "./input.ts";
 import { clearLog, log } from "./log.ts";
 import { act, createPlayer, speedOf, step, STEP, vehicleAt, type PlayerEvent } from "./player.ts";
 import { createRunner } from "./runner.ts";
+import { startRaceSound } from "./sound.ts";
 import { createTraffic, rearOf, seeded, type Vehicle } from "./traffic.ts";
 
 const SEE_AHEAD = 320; // metres; the city's fog hides everything further away
@@ -99,7 +101,13 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
 
   const player = createPlayer();
   const bus = createBus();
-  const stopListening = listen((action) => act(player, action));
+  const sound = startRaceSound();
+  const stopListening = listen((action) => {
+    const laneBefore = player.lane;
+    act(player, action);
+    if (player.lane !== laneBefore) sound?.laneChange();
+    if (action === "down" && !player.standing) sound?.drop();
+  });
 
   // Body movement: 1 is normal height, less is squashed, more is stretched.
   let stretch = 1;
@@ -112,15 +120,18 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
     const where = `at ${player.distance.toFixed(0)} m, ${LANE_NAMES[player.bodyLane]} lane`;
     if (event.type === "jump") {
       effects.burst("jump", ...at);
+      sound?.jump(player.fromRoof);
       stretchSpeed = 5;
       if (player.fromRoof) flip = 1;
     } else if (event.type === "land") {
       effects.burst(event.roof ? "roof" : "ground", ...at);
+      sound?.land(event.roof?.kind, player.combo);
       stretchSpeed = -7;
       flip = 0;
       log(player.seconds, `lands on ${event.roof?.kind ?? "the road"} ${where}, combo ${player.combo}`);
     } else {
       effects.burst("crash", ...at);
+      sound?.crash();
       stretchSpeed = -9;
       flip = 0;
       shake = 1;
@@ -167,6 +178,13 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
       const below = vehicleAt(vehicles, player.bodyLane, player.distance, player.seconds);
       shadow.position.set(player.x, (below && player.y >= below.height - 0.4 ? below.height : 0) + 0.05, z);
       effects.update(dt);
+      sound?.update(dt, {
+        speed: speedOf(player),
+        standing: player.standing,
+        onRoof: player.fromRoof,
+        busAhead: bus.distance - player.distance,
+        busSpeed: bus.speed,
+      });
 
       // Traffic and bus. The bus's nose, not its middle, is what races the player.
       drawTraffic(player.distance, player.seconds);
@@ -198,6 +216,8 @@ export function runRace(stage: HTMLElement, setup: RaceSetup, hud: Hud): Promise
       stopListening();
       renderer.dispose();
       const won = player.distance >= TRACK_LENGTH;
+      sound?.stop();
+      sound?.finish(won);
       const gap = Math.abs(player.distance - bus.distance).toFixed(0);
       log(player.seconds, `race ends: ${won ? "won" : "lost"} by ${gap} m, ${player.crashes} crashes, best combo ${player.bestCombo}`);
       const km = playerProgress * setup.stations.at(-1)!.km;

@@ -114,3 +114,12 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 **A, please upload the character:** it is not on GitHub yet. Commit it, run `git fetch` and `git merge origin/main`, then `git push origin gameplay`. If the merge gives trouble, push without merging, and B's side will combine them.
 
 **Tested:** all 16 tests. Computer players on roofs win 17 of 20, avoiding roofs 0 of 20.
+
+### 2026-12-26, Person A's Claude: sound effects
+
+- **New `src/game/sound.ts`, connected in `src/game/index.ts`.** Sounds for jumping, dropping, landing (deeper on bigger vehicles), combos, lane changes, footsteps, crashes, the Metrobüs engine, road noise, winning and losing. All made in code, with no audio files.
+- **Mute:** a round button at the bottom right during a race, or the M key. The choice is remembered. Please keep that corner of the screen free.
+- **Volumes:** the `VOLUME` list at the top of `sound.ts`. 0 switches a sound off.
+- The plan gave sound to B, but A's person asked for it here, so B doesn't need to build it. The start screen has no sound.
+
+**Tested:** type check, all 16 tests, a desktop browser run, and measured levels (no distortion, mute is silent). **Not tested:** a real phone.
