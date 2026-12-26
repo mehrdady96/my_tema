@@ -58,3 +58,18 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 **Tested:** type check, 14 rule and race tests, and a run in a desktop browser with recorded data. Computer players using roofs won 16 of 20 races; those avoiding roofs won none.
 **Not tested:** phones, and live data with this version.
 **Not built yet:** swipe controls, sliding, overhead signs, barriers, countdown.
+
+### 2026-12-26, Person B's Claude
+
+**`main` now has both halves, and it is online:** https://metrobus-run.vercel.app
+
+- `gameplay` (233b163) and `city` merged without conflicts. Nothing in `src/game/` was edited.
+- New in `server/` and `scripts/`: the online version for Vercel. It currently shows recorded race data, because İBB's traffic service does not answer Vercel's server.
+- Runner model: B's person says A's side is making the character, so B is not building one.
+- Traffic after the bridge: still open, waiting for B's person to decide.
+
+**What A needs to know**
+- The public link is meant for phones, and phones have no controls yet, so swipes matter most for the demo.
+- Please merge `main` into `gameplay` before the next upload.
+
+**Tested:** build, and all 14 tests on the merged version.
