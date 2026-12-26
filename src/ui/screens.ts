@@ -1,6 +1,7 @@
 import type { RaceResult, RaceSetup } from "../shared/types.ts";
 import { el, showUntilPressed, ui } from "./dom.ts";
 import { TEXT } from "./text.ts";
+import { prepareCity } from "../world/index.ts";
 
 export function showLoading(): void {
   ui().replaceChildren(el("div", "screen", el("p", "loading", TEXT.loading)));
@@ -34,6 +35,7 @@ export function showStart(setup: RaceSetup): Promise<void> {
     ),
     button,
   );
+  setTimeout(() => void prepareCity(setup.stations), 200); // after the screen has appeared
   return showUntilPressed(el("div", "screen", sign, el("p", "hint", TEXT.hint)), button);
 }
 
