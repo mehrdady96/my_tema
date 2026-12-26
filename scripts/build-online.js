@@ -5,10 +5,19 @@ import { build } from "vite";
 const out = ".vercel/output";
 fs.rmSync(out, { recursive: true, force: true });
 
+// Publish the newest race this laptop has seen, in case the online server can't reach İBB.
+const newest = [".cache/last-race.json", "server/data/fallback.json"].find((file) => fs.existsSync(file));
+const useNewestRace = {
+  name: "newest-race",
+  enforce: "pre",
+  load: (id) => (id.replaceAll("\\", "/").endsWith("server/data/fallback.json") ? fs.readFileSync(newest, "utf8") : null),
+};
+
 await build({ logLevel: "warn", build: { outDir: `${out}/static`, chunkSizeWarningLimit: 2000 } });
 await build({
   logLevel: "warn",
   publicDir: false,
+  plugins: [useNewestRace],
   build: {
     ssr: "server/online.ts",
     outDir: `${out}/functions/api/race.func`,
@@ -26,4 +35,4 @@ fs.writeFileSync(`${out}/config.json`, JSON.stringify({
     { handle: "filesystem" },
   ],
 }, null, 2));
-console.log("Online version ready in", out);
+console.log("Online version ready, with race data from", JSON.parse(fs.readFileSync(newest, "utf8")).fetchedAt);

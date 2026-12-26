@@ -8,7 +8,8 @@
     "build": "tsc && vite build",
     "build:online": "tsc && node scripts/build-online.js",
     "typecheck": "tsc",
-    "check-key": "node --env-file=.env check-key.js"
+    "check-key": "node --env-file=.env check-key.js",
+    "publish:online": "npm run build:online && npx --yes vercel@latest deploy --prebuilt --prod --yes"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

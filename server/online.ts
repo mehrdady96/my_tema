@@ -2,7 +2,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { getRaceSetup, pollIfDue } from "./live.ts";
 
-const MAX_WAIT_MS = 5_000; // a slow İETT must not keep the player waiting
+const MAX_WAIT_MS = 2_000; // a slow İETT must not keep the player waiting
 
 export default async function handler(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   await Promise.race([pollIfDue(), new Promise((done) => setTimeout(done, MAX_WAIT_MS))]);

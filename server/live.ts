@@ -10,7 +10,7 @@ const TRAFFIC_URL = "https://api.ibb.gov.tr/tkmservices/api/TrafficData/v1/Traff
 const LINE = "34G"; // runs the whole route with over 100 buses, so one request is enough
 
 const POLL_MS = 60_000; // İETT limits requests, so never ask more often than this
-const RATE_LIMIT_PAUSE_MS = 5 * 60_000;
+const FAILURE_PAUSE_MS = 5 * 60_000; // after a refusal or no answer, leave them alone for a while
 const SAMPLE_LIFETIME_MS = 10 * 60_000; // speeds are averaged over the last 10 minutes
 const LIVE_MAX_AGE_MS = 5 * 60_000; // older data is labelled "recorded"
 const MIN_SAMPLES = 3;
@@ -67,17 +67,22 @@ function kmAlongRoute(p: Point): number | null {
   return best.distance < 0.8 ? best.km : null;
 }
 
-class RateLimitError extends Error {}
+async function request(name: string, url: string, options: RequestInit = {}): Promise<Response> {
+  try {
+    return await fetch(url, { ...options, signal: AbortSignal.timeout(15_000) });
+  } catch (err) {
+    throw new Error(`${name}: ${(err as Error).message}`);
+  }
+}
 
 async function fetchBuses(): Promise<RawBus[]> {
-  const res = await fetch(FLEET_URL, {
+  const res = await request("İETT buses", FLEET_URL, {
     method: "POST",
     headers: { "Content-Type": "text/xml; charset=utf-8", SOAPAction: '"http://tempuri.org/GetHatOtoKonum_json"' },
     body: `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><GetHatOtoKonum_json xmlns="http://tempuri.org/"><HatKodu>${LINE}</HatKodu></GetHatOtoKonum_json></soap:Body></soap:Envelope>`,
-    signal: AbortSignal.timeout(15_000),
   });
   const reply = await res.text();
-  if (reply.includes("Rate limit exceeded")) throw new RateLimitError("İETT request limit reached");
+  if (reply.includes("Rate limit exceeded")) throw new Error("İETT request limit reached");
   if (!res.ok) throw new Error(`İETT: HTTP ${res.status}`);
   const xml = reply.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
   const json = xml.match(/_jsonResult>(.*?)<\/GetHat/s);
@@ -85,7 +90,7 @@ async function fetchBuses(): Promise<RawBus[]> {
 }
 
 async function fetchTraffic(): Promise<{ TI_An: number; TI_Av: number }> {
-  const res = await fetch(TRAFFIC_URL, { signal: AbortSignal.timeout(15_000) });
+  const res = await request("İBB traffic", TRAFFIC_URL);
   if (!res.ok) throw new Error(`İBB traffic: HTTP ${res.status}`);
   const data = await res.json();
   if (!Number.isFinite(data.TI_An) || !Number.isFinite(data.TI_Av)) throw new Error("İBB traffic: unexpected reply");
@@ -184,7 +189,7 @@ export async function pollAndPlanNext(): Promise<number> {
   try {
     await poll();
   } catch (err) {
-    if (err instanceof RateLimitError) nextPoll = Date.now() + RATE_LIMIT_PAUSE_MS;
+    nextPoll = Date.now() + FAILURE_PAUSE_MS;
     console.warn("Live data failed, using saved data:", (err as Error).message);
   }
   saveState();
