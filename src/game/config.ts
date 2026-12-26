@@ -26,6 +26,9 @@ export const CONFIG = {
   busFastest: 1.35, // times its normal speed
   busSlowest: 0.75,
   busZoneEffect: 0.15, // how much live speeds per district matter (0.15 = up to 15%)
+  busStationSlowdown: 0.25, // 25% slower when passing a station
+  busStationMakeUp: 1.05, // 5% faster in between, so the whole trip still takes as long
+  busStationZone: 20, // metres before and after a station
   busSprintFrom: 0.9, // the last part of the race ignores live speeds, so the finish is fair
 
   // Traffic, in metres and metres per second.

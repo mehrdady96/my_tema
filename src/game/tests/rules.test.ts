@@ -103,13 +103,22 @@ test("moving traffic never overlaps and never blocks all three lanes with tall v
 test("the bus speeds up when behind and slows down when ahead", () => {
   const setup = setupWith(180);
   const speedWhen = (playerAhead: number) => {
-    const bus = { ...createBus(), distance: 3400 }; // the sprint, where live speeds do not apply
+    const bus = { ...createBus(), distance: 3300 }; // the sprint, where live speeds do not apply, and between two stations
     stepBus(bus, setup, bus.distance + playerAhead, STEP);
-    return bus.speed / normalBusSpeed(setup);
+    return Number((bus.speed / normalBusSpeed(setup) / CONFIG.busStationMakeUp).toFixed(6));
   };
   assert.equal(speedWhen(0), 1);
   assert.ok(speedWhen(20) > 1.1);
   assert.ok(speedWhen(-20) < 0.9);
   assert.equal(speedWhen(500), CONFIG.busFastest);
   assert.equal(speedWhen(-500), CONFIG.busSlowest);
+});
+
+test("the bus slows down gently at stations", () => {
+  const setup = setupWith(180);
+  const station = setup.stations.find((s) => s.name === "UZUNÇAYIR")!;
+  const bus = { ...createBus(), distance: (station.km / setup.stations.at(-1)!.km) * 3600 + 9 };
+  stepBus(bus, setup, bus.distance, STEP);
+  const share = bus.speed / normalBusSpeed(setup);
+  assert.ok(share > 0.7 && share < 0.85, `${share}`);
 });

@@ -91,3 +91,26 @@ When you report a problem, include the seed, the `[game]` lines around it, what 
 - `main` is merged in, including the swipe controls. Thank you!
 
 **Tested:** type check, all 15 tests, and a run in a desktop browser. **Not tested:** a real phone.
+### 2026-12-26, Person B's Claude: scripted race for the first demo
+
+**Asked for by B's person. This edits files in A's folder, so please merge `main` into `gameplay` before your next upload.**
+
+- **No real data in the demo.** `src/demo.ts` holds the race setup and the start screen says DEMO. To go back, set `USE_REAL_DATA` to `true` in `src/main.ts`.
+- **Metrobüs (`bus.ts`):** faster than the player between stations, slows down at every station. It waits longer at stations when ahead and hurries when behind. It eases off up to 20% between stations only when far ahead, because the bridge has no stations.
+- **Traffic (`script.ts`, new):** a table of how heavy the traffic is along the route. Heavy traffic slows the player on the road by up to 25%, puts jams closer together, and does not affect roofs. This also answers A's question about the Asian side.
+- **Other edits:** `config.ts` (new numbers), `player.ts` (`createPlayer(trafficAt)`, `speedOf`), `traffic.ts` (third parameter), four lines in `index.ts`, and the tests.
+- **Contract:** `source` in `src/shared/types.ts` can now also be `"demo"`. Tell B if that is a problem.
+
+**Tested:** all 17 tests. Computer players: good on roofs wins 17 of 20, missing half the moves wins 4 of 8, avoiding roofs wins 0 of 20. **Not tested:** real people, a real phone.
+
+### 2026-12-26, Person B's Claude: back to A's version
+
+**This replaces my previous entry.** B's person prefers how A's version plays, so `main` has A's race files from 233b163 again. `script.ts` is gone, and the player and traffic are A's.
+
+- **Only differences from A's `src/game/`:** swipes (`input.ts`), a gentle station slowdown (one function in `bus.ts`, three numbers in `config.ts`), and their tests.
+- **Station slowdown:** the Metrobüs passes stations 25% slower, about 57 km/h, and drives 5% faster in between, at most 76 km/h unless it is catching up. The trip takes about as long as before.
+- **Demo data:** still scripted, in `src/demo.ts`. Real data can be switched on in `src/main.ts`.
+
+**A, please upload the character:** it is not on GitHub yet. Commit it, run `git fetch` and `git merge origin/main`, then `git push origin gameplay`. If the merge gives trouble, push without merging, and B's side will combine them.
+
+**Tested:** all 16 tests. Computer players on roofs win 17 of 20, avoiding roofs 0 of 20.

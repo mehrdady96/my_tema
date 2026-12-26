@@ -20,7 +20,7 @@ export function showStart(setup: RaceSetup): Promise<void> {
   const sign = el("div", "sign",
     el("div", "sign-top",
       el("span", "shield", "E-5"),
-      el("span", `badge ${setup.source}`, `${setup.source === "live" ? TEXT.live : TEXT.recorded} ${time}`),
+      el("span", `badge ${setup.source}`, setup.source === "demo" ? TEXT.demo : `${setup.source === "live" ? TEXT.live : TEXT.recorded} ${time}`),
     ),
     el("h1", "", TEXT.headline),
     el("p", "destination", el("span", "", TEXT.destination), el("span", "", `${km} km`)),

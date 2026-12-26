@@ -2,6 +2,7 @@
 export const TEXT = {
   live: "CANLI",
   recorded: "KAYITLI VERİ",
+  demo: "DEMO",
   destination: "Söğütlüçeşme",
   headline: "Metrobüsten önce var!",
   rival: "Rakibin",
